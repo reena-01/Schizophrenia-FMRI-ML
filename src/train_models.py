@@ -490,8 +490,11 @@ def main():
         / "model_comparison.csv"
     )
 
+    summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]
+    summary = summary.reset_index()
     summary.to_csv(
-        summary_output
+        summary_output,
+        index=False
     )
 
     print("\n" + "=" * 70)
@@ -512,3 +515,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
