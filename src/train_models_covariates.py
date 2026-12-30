@@ -715,9 +715,9 @@ def main():
         / "covariate_model_comparison.csv"
     )
 
-    summary.to_csv(
-        summary_file
-    )
+    summary.columns = [f'{metric}_{stat}' for metric, stat in summary.columns]
+    summary = summary.reset_index()
+    summary.to_csv(summary_file, index=False)
 
     print("\n" + "=" * 70)
     print(
@@ -740,3 +740,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
