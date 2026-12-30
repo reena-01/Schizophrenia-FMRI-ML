@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# PyCharm
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Neuroimaging files
+*.nii
+*.nii.gz
+*.img
+*.hdr
+*.mnc
+
+# Raw and generated data
+data/raw/
+data/processed/
+data/features/
+
+# Trained models
+models/*.pkl
+models/*.joblib
+models/*.sav
+
+# Generated results
+results/figures/
+results/tables/
+
+# Logs and temporary files
+*.log
+*.tmp
