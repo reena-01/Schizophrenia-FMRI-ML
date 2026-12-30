@@ -1,49 +1,66 @@
 ﻿"""
-Visualize a representative resting-state fMRI volume.
+Create visualizations for all resting-state fMRI subjects.
 """
 
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import nibabel as nib
 from nilearn import plotting
 
 
-INPUT_FILE = Path(
-    "data/raw/ds001461/sub-101/func/"
-    "sub-101_task-rest_bold.nii.gz"
-)
-
+DATA_DIR = Path("data/raw/ds001461")
 OUTPUT_DIR = Path("results/figures")
-OUTPUT_FILE = OUTPUT_DIR / "sub-101_resting_state_fmri.png"
 
 
 def main():
-    if not INPUT_FILE.exists():
-        raise FileNotFoundError(f"Missing fMRI file: {INPUT_FILE}")
+    files = sorted(
+        DATA_DIR.glob("sub-*/func/*_task-rest_bold.nii.gz")
+    )
+
+    if not files:
+        raise FileNotFoundError(
+            "No resting-state fMRI files found."
+        )
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    img = nib.load(INPUT_FILE)
+    print(f"Found {len(files)} fMRI files.")
 
-    # Select the middle time point.
-    middle_volume = img.slicer[:, :, :, img.shape[3] // 2]
+    for index, input_file in enumerate(files, start=1):
 
-    display = plotting.plot_epi(
-        middle_volume,
-        display_mode="ortho",
-        cut_coords=(0, 0, 0),
-        title="Sub-101 Resting-State fMRI",
-        colorbar=True,
-        draw_cross=True,
-    )
+        subject = input_file.parent.parent.name
 
-    display.savefig(OUTPUT_FILE, dpi=200)
-    display.close()
+        output_file = (
+            OUTPUT_DIR
+            / f"{subject}_resting_state_fmri.png"
+        )
 
-    print("fMRI visualization created successfully.")
-    print(f"Input:  {INPUT_FILE}")
-    print(f"Output: {OUTPUT_FILE}")
+        img = nib.load(input_file)
+
+        # Select the middle time point.
+        middle_volume = img.slicer[
+            :, :, :, img.shape[3] // 2
+        ]
+
+        display = plotting.plot_epi(
+            middle_volume,
+            display_mode="ortho",
+            cut_coords=(0, 0, 0),
+            title=f"{subject} Resting-State fMRI",
+            colorbar=True,
+            draw_cross=True,
+        )
+
+        display.savefig(output_file, dpi=150)
+        display.close()
+
+        print(
+            f"[{index}/{len(files)}] "
+            f"{subject} -> {output_file}"
+        )
+
+    print("\nAll fMRI visualizations created successfully.")
+    print(f"Output directory: {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":
